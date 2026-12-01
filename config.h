@@ -19,7 +19,7 @@ const uint8_t PORT_MIXER = 3; //M3
 // submersible
 const uint8_t PORT_FILL = 2;
 // diaphragm
-const uint8_t PORT_FILTER = 1; //1
+const uint8_t PORT_FILTER = 1; //1o
 // peristaltic
 const uint8_t PORT_RETURN = 4;
 
@@ -41,28 +41,35 @@ const unsigned long SIM_PHASE_MS = 3000;
 // submersible, initial -> mixing
 // for water it was approximately 15 seconds,
 // for cornstarch will be around 40% more
-const unsigned long T_FILL_MS = 21000;
+// 21k original
+const unsigned long T_FILL_MS = 60000;
 
 //      ===== WHAT TO MEASURE =====
 
 // stirrer run. probably around 20 seconds, MEASURE
-const unsigned long T_MIX_MS = 20000;
+const unsigned long T_MIX_MS = 15000;
 
 // motors off before reading, bubbles clear
 // probably around 20 seconds, MEASURE
-const unsigned long SETTLE_MS = 20000;
+const unsigned long SETTLE_MS = 5000;
 
 // diaphragm, one volume through syringe
 // need to MEASURE with filter in and PLUG THE TOP UNUSED HOLE
 const unsigned long T_FILTER_MS = 20000;
 
+// peristaltic, first partial return. about half of T_RETURN_MS
+const unsigned long T_HALF_RETURN_MS = 60000;
+
+// diaphragm, pushes out whatever is still sitting in the filter
+const unsigned long T_CLEAROUT_MS = 20000;
+
 // peristaltic, mixing -> initial
-// around 190 seconds, so that's the longest one
-const unsigned long T_RETURN_MS = 190000;
+// around 60 seconds, so that's the longest one
+const unsigned long T_RETURN_MS = 60000;
 
 // stop cycling here when the tds test isnt 1. UNCONFIRMED
 // if it never reaches this value within the max cycles it just returns anyways
-const float PPM_TARGET = 200.0;
+const float PPM_TARGET = 290.0;
 // fewest filter passes
 const uint8_t MIN_CYCLES = 2;
 // most filter passes
@@ -75,13 +82,13 @@ const uint8_t MAX_CYCLES = 6;
 
 // pocket sits under the tub here and refills, park it here before start and try to be close
 // realistically its only twice there isnt much error that can happen in those two
-const int DISPENSE_HOME_DEG = 14;
 // pocket inverted, load drops into the chamber
 // write() clamps above 180, so 194 and 180 are the same position
-const int DISPENSE_OUT_DEG = 180;
+const int DISPENSE_HOME_DEG = 0;
+const int DISPENSE_OUT_DEG = 100;
 
 // hold at OUT, powder falls out. MEASURE
-const unsigned long T_DOSE_MS = 1000;
+const unsigned long T_DOSE_MS = 2000;
 // hold at HOME, pocket refills from tub. MEASURE
 const unsigned long T_DOSE_GAP_MS = 1000;
 // pocket loads per run, one load is not enough amylase
@@ -90,7 +97,7 @@ const uint8_t DOSE_COUNT = 2;
 //          ===== TDS VALUES =====
 
 // probe shorted above this
-const float PPM_MAX_VALID = 1000.0;
+const float PPM_MAX_VALID = 1100.0;
 // probe dry below this
 const float PPM_MIN_VALID = 20.0;
 

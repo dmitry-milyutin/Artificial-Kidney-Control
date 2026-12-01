@@ -18,7 +18,10 @@ bool mixDone();
 void startFilter();
 bool filterDone();
 
+void startClearout();
+bool clearoutDone();
+
 void startReturn();
-bool returnDone();
+bool returnDone(unsigned long ms);
 
 #endif

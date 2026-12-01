@@ -121,14 +121,29 @@ bool filterDone() {
   return true;
 }
 
+// same pump as filter, pushes the filter empty
+void startClearout() {
+  t0 = millis();
+  filterPump.setSpeed(255);
+  filterPump.run(FORWARD);
+}
+
+bool clearoutDone() {
+  if (millis() - t0 < phaseLen(T_CLEAROUT_MS)) return false;
+
+  filterPump.run(RELEASE);
+  return true;
+}
+
+// caller passes the duration, half return or full
 void startReturn() {
   t0 = millis();
   returnPump.setSpeed(255);
   returnPump.run(FORWARD);
 }
 
-bool returnDone() {
-  if (millis() - t0 < phaseLen(T_RETURN_MS)) return false;
+bool returnDone(unsigned long ms) {
+  if (millis() - t0 < phaseLen(ms)) return false;
 
   returnPump.run(RELEASE);
   return true;

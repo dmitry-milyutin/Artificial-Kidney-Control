@@ -5,7 +5,7 @@
 #include "actuators.h"
 
 enum State { READY, FILL, DOSE, MIX, SETTLE, READ, FILTER,
-             RETURN_FLUID, DONE, FAULT, STOPPED };
+             RETURN_FLUID, CLEAROUT, RETURN_FINAL, DONE, FAULT, STOPPED };
 
 static const unsigned long MARGIN_MS = 5000;
 static const unsigned long READ_TIMEOUT_MS = 60000;
@@ -50,7 +50,9 @@ static const char *stateName() {
     case SETTLE:       return "SETTLE";
     case READ:         return "READING";
     case FILTER:       return "FILTER";
-    case RETURN_FLUID: return "RETURN";
+    case RETURN_FLUID: return "RETURN 1";
+    case CLEAROUT:     return "CLEAROUT";
+    case RETURN_FINAL: return "RETURN 2";
     case DONE:         return "DONE";
     case FAULT:        return "FAULT";
     case STOPPED:      return "E-STOP";
@@ -94,9 +96,7 @@ void loop() {
         startDose();
         enter(DOSE);
       }
-      else if (elapsed(T_FILL_MS + MARGIN_MS)) fault("FILL TIMEOUT");
-
-
+      else if (elapsed(T_FILL_MS + MARGIN_MS)) fault("FILL T/O");
       break;
 
     // amylase, once per run
@@ -105,13 +105,13 @@ void loop() {
         startMix();
         enter(MIX);
       }
-      else if (elapsed((T_DOSE_MS + T_DOSE_GAP_MS) * DOSE_COUNT + MARGIN_MS)) fault("DOSE TIMEOUT");
+      else if (elapsed((T_DOSE_MS + T_DOSE_GAP_MS) * DOSE_COUNT + MARGIN_MS)) fault("DOSE T/O");
       break;
 
     // stirrer
     case MIX:
       if (mixDone()) enter(SETTLE);
-      else if (elapsed(T_MIX_MS + MARGIN_MS)) fault("MIX TIMEOUT");
+      else if (elapsed(T_MIX_MS + MARGIN_MS)) fault("MIX T/O");
       break;
 
     // quiet, bubbles clear
@@ -150,19 +150,37 @@ void loop() {
           enter(FILTER);
         }
       }
-      else if (elapsed(READ_TIMEOUT_MS)) fault("READ TIMEOUT");
+      else if (elapsed(READ_TIMEOUT_MS)) fault("READ T/O");
       break;
 
     // diaphragm, one pass through filter
     case FILTER:
       if (filterDone()) enter(SETTLE);
-      else if (elapsed(T_FILTER_MS + MARGIN_MS)) fault("FILTER TIMEOUT");
+      else if (elapsed(T_FILTER_MS + MARGIN_MS)) fault("FILTER T/O");
       break;
 
-    // peristaltic, mixing -> initial
+    // peristaltic, first half back to initial
     case RETURN_FLUID:
-      if (returnDone()) enter(DONE);
-      else if (elapsed(T_RETURN_MS + MARGIN_MS)) fault("RETURN TIMEOUT");
+      if (returnDone(T_HALF_RETURN_MS)) {
+        startClearout();
+        enter(CLEAROUT);
+      }
+      else if (elapsed(T_HALF_RETURN_MS + MARGIN_MS)) fault("RET1 T/O");
+      break;
+
+    // diaphragm, empties the filter
+    case CLEAROUT:
+      if (clearoutDone()) {
+        startReturn();
+        enter(RETURN_FINAL);
+      }
+      else if (elapsed(T_CLEAROUT_MS + MARGIN_MS)) fault("CLEAR T/O");
+      break;
+
+    // peristaltic, everything else back to initial
+    case RETURN_FINAL:
+      if (returnDone(T_RETURN_MS)) enter(DONE);
+      else if (elapsed(T_RETURN_MS + MARGIN_MS)) fault("RET2 T/O");
       break;
 
     case DONE:
