@@ -42,7 +42,7 @@ const unsigned long SIM_PHASE_MS = 3000;
 // for water it was approximately 15 seconds,
 // for cornstarch will be around 40% more
 // 21k original
-const unsigned long T_FILL_MS = 60000;
+const unsigned long T_FILL_MS = 15000;
 
 //      ===== WHAT TO MEASURE =====
 
@@ -55,7 +55,7 @@ const unsigned long SETTLE_MS = 5000;
 
 // diaphragm, one volume through syringe
 // need to MEASURE with filter in and PLUG THE TOP UNUSED HOLE
-const unsigned long T_FILTER_MS = 20000;
+const unsigned long T_FILTER_MS = 30000;
 
 // peristaltic, first partial return. about half of T_RETURN_MS
 const unsigned long T_HALF_RETURN_MS = 60000;
